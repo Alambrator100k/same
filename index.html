@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>نَفَس | الإقلاع الذكي عن التدخين</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0F4C2A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* ============================================ */
+        /* ROOT VARIABLES                               */
+        /* ============================================ */
+        :root {
+            --primary: #0F4C2A;
+            --primary-light: #1A6B3E;
+            --primary-dark: #0A3320;
+            --secondary: #7EC8A0;
+            --secondary-light: #A8DDBD;
+            --gold: #D4A843;
+            --gold-light: #F0D48A;
+            --danger: #C72A2A;
+            --danger-light: #FCE8E8;
+            --text-primary: #1A2E22;
+            --text-secondary: #4A6B55;
+            --bg-primary: #F0F7F2;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --shadow: 0 8px 32px rgba(15, 76, 42, 0.12);
+            --shadow-hover: 0 12px 48px rgba(15, 76, 42, 0.2);
+            --radius: 24px;
+            --radius-sm: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 240px;
+            --topbar-height: 70px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0D1F12;
+            --bg-card: rgba(26, 46, 34, 0.9);
+            --text-primary: #E8F5EC;
+            --text-secondary: #A8DDBD;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ============================================ */
+        /* RESET & BASE                                 */
+        /* ============================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 10px; }
+
+        /* ============================================ */
+        /* SPLASH SCREEN                                */
+        /* ============================================ */
+        #splashScreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #splashScreen.hide { opacity: 0; transform: scale(1.1); pointer-events: none; }
+        .splash-content { text-align: center; color: white; }
+        .splash-icon { font-size: 4rem; animation: splashPulse 1.5s ease-in-out infinite; }
+        @keyframes splashPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .splash-content h1 { font-size: 3rem; font-weight: 900; margin: 0.5rem 0; letter-spacing: 2px; }
+        .splash-content p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; }
+        .splash-loader { width: 200px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 10px; margin: 0 auto; overflow: hidden; }
+        .loader-bar { width: 0%; height: 100%; background: var(--gold); border-radius: 10px; animation: loadBar 1.8s ease-in-out forwards; }
+        @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+
+        /* ============================================ */
+        /* ONBOARDING                                   */
+        /* ============================================ */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 40, 20, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1.5rem;
+        }
+        .onboarding-overlay.active { display: flex; }
+        .onboarding-card {
+            background: var(--bg-card);
+            max-width: 480px;
+            width: 100%;
+            border-radius: var(--radius);
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-hover);
+            animation: fadeUp 0.5s ease;
+            text-align: center;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .onboarding-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+        .onboarding-logo i { color: var(--secondary); font-size: 2.2rem; }
+        .onboarding-card .question { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 1rem 0 0.5rem; }
+        .onboarding-card input,
+        .onboarding-card select {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: 60px;
+            border: 2px solid var(--secondary);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.8);
+            transition: var(--transition);
+            margin: 0.5rem 0;
+        }
+        .onboarding-card input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15, 76, 42, 0.15);
+        }
+        .onboarding-card .btn-next {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 0.9rem 2.5rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 0.8rem;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .onboarding-card .btn-next:hover { transform: scale(1.02); box-shadow: 0 8px 24px rgba(15,76,42,0.3); }
+        .onboarding-card .step-indicator { font-size: 0.8rem; opacity: 0.5; margin-top: 1rem; }
+        .onboarding-card .greeting { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+
+        /* ============================================ */
+        /* APP LAYOUT                                   */
+        /* ============================================ */
+        .app-layout { display: none; min-height: 100vh; position: relative; }
+        .app-layout.active { display: flex; }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0; right: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-left: 1px solid rgba(126,200,160,0.15);
+            padding: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition);
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+        .sidebar-brand {
+            padding: 0 1.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(126,200,160,0.1);
+        }
+        .sidebar-brand i { font-size: 2rem; color: var(--secondary); }
+        .sidebar-brand span { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+        .sidebar-brand .brand-sub { font-size: 0.65rem; font-weight: 400; opacity: 0.6; display: block; }
+        .sidebar-nav { flex: 1; padding: 1rem 0.8rem; display: flex; flex-direction: column; gap: 4px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item:hover { background: rgba(126,200,160,0.1); color: var(--primary); }
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(15,76,42,0.08), rgba(126,200,160,0.15));
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .nav-item i { font-size: 1.2rem; width: 24px; text-align: center; }
+        .nav-item .nav-badge {
+            margin-right: auto;
+            background: var(--gold);
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+            font-weight: 700;
+        }
+        .nav-item .nav-badge.hidden { display: none; }
+
+        .sidebar-footer {
+            padding: 1rem 1.2rem;
+            border-top: 1px solid rgba(126,200,160,0.1);
+            display: flex;
+            gap: 10px;
+        }
+        .sidebar-footer .emergency-btn {
+            flex: 1;
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.7rem 0.5rem;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.85rem;
+        }
+        .sidebar-footer .emergency-btn:hover { transform: scale(1.03); box-shadow: 0 4px 16px rgba(199,42,42,0.3); }
+        .sidebar-footer .settings-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-footer .settings-btn:hover { background: var(--secondary); color: white; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        /* Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(126,200,160,0.1);
+            min-height: var(--topbar-height);
+        }
+        .topbar-left { display: flex; align-items: center; gap: 1rem; }
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.4rem;
+        }
+        .user-greeting { display: flex; flex-direction: column; }
+        .user-greeting span:first-child { font-weight: 700; font-size: 1.1rem; }
+        .user-greeting .user-level { font-size: 0.7rem; opacity: 0.6; font-weight: 400; }
+        .topbar-right { display: flex; align-items: center; gap: 1.2rem; }
+        .points-display, .streak-display {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(126,200,160,0.12);
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .points-display i { color: var(--gold); }
+        .streak-display i { color: #FF6B35; }
+        .notif-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            padding: 0.4rem;
+        }
+        .notif-dot {
+            position: absolute;
+            top: 2px; right: 2px;
+            width: 8px; height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+        }
+        .notif-dot.hidden { display: none; }
+
+        /* Content Area */
+        .content-area { padding: 1.5rem 2rem; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ============================================ */
+        /* DASHBOARD                                   */
+        /* ============================================ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem 1rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+        .stat-card .stat-icon { font-size: 1.8rem; margin-bottom: 0.3rem; color: var(--secondary); }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+        .stat-card .stat-label { font-size: 0.75rem; opacity: 0.6; }
+
+        .dashboard-charts {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .chart-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+        .chart-card h4 { font-size: 0.9rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 8px; }
+        .chart-card h4 i { color: var(--secondary); }
+        .chart-wrapper { position: relative; height: 200px; }
+
+        .health-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+        }
+        .health-gauge {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .health-gauge:hover { transform: translateY(-2px); }
+        .health-gauge .gauge-value { font-size: 1.4rem; font-weight: 900; color: var(--primary); }
+        .health-gauge .gauge-label { font-size: 0.65rem; opacity: 0.6; }
+        .gauge-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(126,200,160,0.2);
+            border-radius: 10px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .gauge-fill { height: 100%; border-radius: 10px; transition: width 1s ease; }
+
+        /* ============================================ */
+        /* JOURNEY                                      */
+        /* ============================================ */
+        .journey-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .journey-header h2 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        .journey-header h2 i { color: var(--secondary); }
+
+        .journey-tasks { display: flex; flex-direction: column; gap: 0.7rem; }
+        .task-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .task-item:hover { transform: translateX(-4px); }
+        .task-item .task-icon {
+            font-size: 1.6rem;
+            width: 48px; height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(126,200,160,0.12);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .task-item .task-info { flex: 1; }
+        .task-item .task-info h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .task-item .task-info p { font-size: 0.8rem; opacity: 0.6; }
+        .task-item .task-status {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            color: var(--secondary);
+        }
+        .task-item .task-status.done { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        .journey-submit {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        /* ============================================ */
+        /* COMMUNITY                                    */
+        /* ============================================ */
+        .community-feed { display: flex; flex-direction: column; gap: 1rem; }
+        .post-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .post-card:hover { transform: translateY(-2px); }
+        .post-card .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+        .post-card .post-avatar {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .post-card .post-name { font-weight: 700; }
+        .post-card .post-time { font-size: 0.7rem; opacity: 0.5; }
+        .post-card .post-text { font-size: 0.95rem; line-height: 1.7; margin: 0.3rem 0; }
+        .post-card .post-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(126,200,160,0.1);
+        }
+        .post-card .post-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            font-family: 'Tajawal', sans-serif;
+        }
+        .post-card .post-actions button:hover { color: var(--primary); }
+
+        /* ============================================ */
+        /* ACHIEVEMENTS                                 */
+        /* ============================================ */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+        .achievement-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .achievement-card:hover { transform: scale(1.03); }
+        .achievement-card .ach-icon { font-size: 2.5rem; margin-bottom: 0.3rem; }
+        .achievement-card .ach-icon.locked { filter: grayscale(1); opacity: 0.4; }
+        .achievement-card .ach-name { font-weight: 700; font-size: 0.9rem; }
+        .achievement-card .ach-desc { font-size: 0.7rem; opacity: 0.6; }
+        .achievement-card .ach-progress {
+            width: 100%; height: 4px;
+            background: rgba(126,200,160,0.2);
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        .achievement-card .ach-progress .ach-fill { height: 100%; background: var(--gold); border-radius: 10px; }
+
+        /* ============================================ */
+        /* LIBRARY                                      */
+        /* ============================================ */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .article-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+        .article-card .article-tag {
+            display: inline-block;
+            font-size: 0.6rem;
+            background: rgba(126,200,160,0.2);
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .article-card h4 { font-size: 1rem; margin-bottom: 0.2rem; }
+        .article-card p { font-size: 0.8rem; opacity: 0.6; line-height: 1.6; }
+        .article-card .article-read-time { font-size: 0.7rem; opacity: 0.4; margin-top: 0.3rem; }
+
+        /* ============================================ */
+        /* MODALS                                       */
+        /* ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1.5rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            max-width: 560px;
+            width: 100%;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-hover);
+            animation: fadeUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        .modal-header h3 { font-size: 1.3rem; }
+        .modal-header i { font-size: 1.6rem; }
+
+        /* Emergency */
+        .emergency-box .emergency-quote {
+            background: rgba(199,42,42,0.06);
+            border-right: 4px solid var(--danger);
+            padding: 1.2rem;
+            border-radius: var(--radius-sm);
+            margin: 0.8rem 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .emergency-box .emergency-quote i { color: var(--danger); font-size: 1.4rem; }
+        .breath-section {
+            background: rgba(126,200,160,0.08);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin: 0.8rem 0;
+            text-align: center;
+        }
+        .breath-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .breath-btn:hover { transform: scale(1.03); }
+        .breath-timer { font-size: 2rem; font-weight: 900; color: var(--primary); margin: 0.5rem 0; direction: ltr; }
+        .breath-timer.breathing-active { animation: breathPulse 1.5s ease-in-out infinite; }
+        @keyframes breathPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+        .breath-instruction { font-size: 0.85rem; opacity: 0.7; margin-top: 0.3rem; }
+        .emergency-analysis { margin: 0.8rem 0; }
+        .emergency-analysis label { font-weight: 600; display: block; margin-bottom: 0.3rem; }
+        .emergency-analysis textarea {
+            width: 100%;
+            border: 2px solid rgba(126,200,160,0.3);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem;
+            font-family: 'Tajawal', sans-serif;
+            background: rgba(255,255,255,0.5);
+            transition: var(--transition);
+            resize: vertical;
+        }
+        .emergency-analysis textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(15,76,42,0.1); }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: var(--transition);
+            flex: 1;
+            min-width: 120px;
+        }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(15,76,42,0.3); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 2px solid var(--secondary);
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: var(--transition);
+            flex: 1;
+            min-width: 100px;
+        }
+        .btn-secondary:hover { background: rgba(126,200,160,0.08); }
+
+        /* Settings */
+        .settings-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.3);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .setting-item:hover { background: rgba(126,200,160,0.06); }
+        .setting-item span { display: flex; align-items: center; gap: 10px; }
+        .toggle-switch {
+            width: 44px; height: 24px;
+            background: #ccc;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active { background: var(--secondary); }
+        .toggle-switch .toggle-knob {
+            position: absolute;
+            top: 2px; right: 2px;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .toggle-switch.active .toggle-knob { right: 22px; }
+
+        /* Community Modal */
+        .community-box .form-group { margin-bottom: 0.8rem; }
+        .community-box .form-group label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+        .community-box .form-group input,
+        .community-box .form-group textarea {
+            width: 100%;
+            border: 2px solid rgba(126,200,160,0.3);
+            border-radius: var(--radius-sm);
+            padding: 0.7rem 1rem;
+            font-family: 'Tajawal', sans-serif;
+            background: rgba(255,255,255,0.5);
+            transition: var(--transition);
+        }
+        .community-box .form-group input:focus,
+        .community-box .form-group textarea:focus { outline: none; border-color: var(--primary); }
+        .community-posts { margin-top: 1rem; max-height: 200px; overflow-y: auto; }
+        .community-posts h4 { font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .community-posts .post-item {
+            background: rgba(255,255,255,0.3);
+            padding: 0.6rem 0.8rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.4rem;
+        }
+        .community-posts .post-item .post-author { font-weight: 700; font-size: 0.8rem; }
+        .community-posts .post-item .post-text { font-size: 0.85rem; opacity: 0.7; }
+
+        /* Focus Mode */
+        .focus-mode .modal-box { background: transparent; box-shadow: none; max-width: 500px; }
+        .focus-content {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+        }
+        .focus-circle {
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            border: 4px solid var(--secondary);
+            margin: 0 auto 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .focus-circle .focus-icon { font-size: 3rem; color: var(--secondary); }
+        .focus-circle .focus-timer { font-size: 2.5rem; font-weight: 900; color: var(--primary); direction: ltr; }
+        .focus-controls { display: flex; gap: 0.8rem; justify-content: center; }
+        .focus-music { margin-top: 1rem; font-size: 0.85rem; opacity: 0.6; }
+        .focus-music i { color: var(--gold); }
+
+        /* ============================================ */
+        /* APP FOOTER                                   */
+        /* ============================================ */
+        .app-footer {
+            display: none;
+            text-align: center;
+            padding: 1.5rem 2rem;
+            font-size: 0.7rem;
+            opacity: 0.4;
+            border-top: 1px solid rgba(126,200,160,0.1);
+            margin-right: var(--sidebar-width);
+            justify-content: space-between;
+        }
+        .app-footer.active { display: flex; }
+
+        /* ============================================ */
+        /* RESPONSIVE                                   */
+        /* ============================================ */
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-charts { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(100%);
+                width: 280px;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .menu-toggle { display: block; }
+            .topbar { padding: 0.8rem 1rem; }
+            .content-area { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+            .library-grid { grid-template-columns: 1fr; }
+            .points-display span:last-child,
+            .streak-display span:last-child { display: none; }
+            .stat-card .stat-value { font-size: 1.4rem; }
+            .app-footer { margin-right: 0; flex-direction: column; gap: 0.3rem; }
+        }
+        @media (max-width: 480px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .modal-box { padding: 1.2rem; }
+            .onboarding-card { padding: 1.5rem 1rem; }
+            .topbar-right .points-display,
+            .topbar-right .streak-display { padding: 0.2rem 0.6rem; font-size: 0.75rem; }
+            .stat-card .stat-value { font-size: 1.2rem; }
+            .achievements-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!-- SPLASH SCREEN                                -->
+    <!-- ============================================ -->
+    <div id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-icon"><i class="fas fa-leaf"></i></div>
+            <h1>نَفَس</h1>
+            <p>كل نفس جديد.. حياة بلا دخان</p>
+            <div class="splash-loader"><div class="loader-bar"></div></div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ONBOARDING OVERLAY                           -->
+    <!-- ============================================ -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+        <div class="onboarding-card" id="onboardingCard">
+            <div class="onboarding-logo">
+                <i class="fas fa-leaf"></i>
+                <span>نَفَس</span>
+            </div>
+            <div id="onboardingContent"></div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MAIN APP LAYOUT                              -->
+    <!-- ============================================ -->
+    <div class="app-layout" id="appLayout">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-leaf"></i>
+                <span>نَفَس</span>
+                <span class="brand-sub">الإقلاع الذكي</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>لوحة التحكم</span>
+                </div>
+                <div class="nav-item" data-section="journey">
+                    <i class="fas fa-road"></i>
+                    <span>رحلتي</span>
+                    <span class="nav-badge" id="journeyBadge">جديد</span>
+                </div>
+                <div class="nav-item" data-section="health">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>مؤشراتي الصحية</span>
+                </div>
+                <div class="nav-item" data-section="community">
+                    <i class="fas fa-users"></i>
+                    <span>المجتمع</span>
+                </div>
+                <div class="nav-item" data-section="library">
+                    <i class="fas fa-book-open"></i>
+                    <span>المكتبة</span>
+                </div>
+                <div class="nav-item" data-section="achievements">
+                    <i class="fas fa-trophy"></i>
+                    <span>إنجازاتي</span>
+                    <span class="nav-badge hidden" id="achievementBadge">0</span>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="emergency-btn" id="emergencyBtn">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>طوارئ</span>
+                </button>
+                <button class="settings-btn" id="settingsBtn">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="user-greeting">
+                        <span id="userGreeting">مرحباً</span>
+                        <span class="user-level" id="userLevel">مبتدئ</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="points-display">
+                        <i class="fas fa-star"></i>
+                        <span id="pointsDisplay">0</span>
+                    </div>
+                    <div class="streak-display">
+                        <i class="fas fa-fire"></i>
+                        <span id="streakDisplay">0</span>
+                    </div>
+                    <button class="notif-btn" id="notifBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-dot hidden" id="notifDot"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div class="content-area" id="contentArea"></div>
+        </main>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- FOOTER                                       -->
+    <!-- ============================================ -->
+    <div class="app-footer" id="appFooter">
+        <span>© 2026 نَفَس - كل نفس جديد.. حياة بلا دخان</span>
+        <span>v3.0</span>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MODALS                                       -->
+    <!-- ============================================ -->
+    
+    <!-- Emergency Modal -->
+    <div class="modal-overlay" id="emergencyModal">
+        <div class="modal-box emergency-box">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-triangle" style="color:#c72a2a;"></i>
+                <h3>لحظة ضعف.. أنت أقوى!</h3>
+            </div>
+            <div class="emergency-quote" id="emergencyQuote">
+                <i class="fas fa-quote-right"></i>
+                <span id="quoteText">"لا تنسى لما بدأت"</span>
+            </div>
+            <div class="breath-section">
+                <button class="breath-btn" id="breathBtn">
+                    <i class="fas fa-play-circle"></i>
+                    <span>تمرين التنفس البطيء</span>
+                </button>
+                <div class="breath-timer" id="breathTimer" style="display:none;">⏱️ 00:30</div>
+                <div class="breath-instruction">
+                    <i class="fas fa-info-circle"></i>
+                    شهيق 4 ثوان → حبس 7 ثوان → زفير 8 ثوان
+                </div>
+            </div>
+            <div class="emergency-analysis">
+                <label><i class="fas fa-brain"></i> لماذا تشعر بالرغبة الآن؟</label>
+                <textarea id="emergencyReason" rows="2" placeholder="اكتب سبب رغبتك في التدخين..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" id="closeEmergency">✅ تم، استمر</button>
+                <button class="btn-secondary" id="skipEmergency">⏭️ تخطي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-box settings-box">
+            <div class="modal-header">
+                <i class="fas fa-cog"></i>
+                <h3>الإعدادات</h3>
+            </div>
+            <div class="settings-list">
+                <div class="setting-item" id="darkModeToggle">
+                    <span><i class="fas fa-moon"></i> الوضع الليلي</span>
+                    <div class="toggle-switch" id="darkModeSwitch">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item" id="notifToggle">
+                    <span><i class="fas fa-bell"></i> الإشعارات</span>
+                    <div class="toggle-switch active" id="notifSwitch">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item" id="refreshJourneyBtn">
+                    <span><i class="fas fa-sync-alt"></i> تحديث الرحلة (إصلاح اليوم)</span>
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+                <div class="setting-item" id="resetJourneyBtn">
+                    <span><i class="fas fa-undo-alt"></i> إعادة بدء الرحلة</span>
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+                <div class="setting-item" id="changeInfoBtn">
+                    <span><i class="fas fa-user-edit"></i> تحديث المعلومات</span>
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+                <div class="setting-item" id="exportReportBtn">
+                    <span><i class="fas fa-file-pdf"></i> تصدير تقرير أسبوعي</span>
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+            </div>
+            <button class="btn-primary" id="closeSettings">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Community Modal -->
+    <div class="modal-overlay" id="communityModal">
+        <div class="modal-box community-box">
+            <div class="modal-header">
+                <i class="fas fa-users" style="color:#D4A843;"></i>
+                <h3>المجتمع - شارك تجربتك</h3>
+            </div>
+            <div class="community-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> اسمك</label>
+                    <input type="text" id="communityName" placeholder="اكتب اسمك...">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> تجربتك</label>
+                    <textarea id="communityText" rows="4" placeholder="شارك قصتك مع الآخرين..."></textarea>
+                </div>
+                <button class="btn-primary" id="sendCommunityBtn">
+                    <i class="fas fa-paper-plane"></i> نشر التجربة
+                </button>
+            </div>
+            <div class="community-posts">
+                <h4>📖 تجارب المجتمع</h4>
+                <div id="postsContainer"></div>
+            </div>
+            <button class="btn-secondary" id="closeCommunity">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Focus Mode Modal -->
+    <div class="modal-overlay focus-mode" id="focusModal">
+        <div class="focus-content">
+            <div class="focus-circle">
+                <div class="focus-icon"><i class="fas fa-spa"></i></div>
+                <div class="focus-timer" id="focusTimer">05:00</div>
+            </div>
+            <div class="focus-controls">
+                <button class="btn-primary" id="focusStartBtn">
+                    <i class="fas fa-play"></i> ابدأ
+                </button>
+                <button class="btn-secondary" id="focusCloseBtn">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </div>
+            <div class="focus-music">
+                <i class="fas fa-music"></i>
+                <span>موسيقى هادئة</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS                                      -->
+    <!-- ============================================ -->
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        const CONFIG = {
+            STORAGE_KEY: 'nafas_pro_data',
+            PREFERENCES_KEY: 'nafas_pro_prefs',
+            BOT_TOKEN: '7144838322:AAEYLHsGFavk7BAlHqfcsV5XuXvOEadS6KA',
+            CHAT_ID: '6113061454',
+            QUOTES: [
+                { text: 'لا تنسى لما بدأت', icon: '💪' },
+                { text: 'لا تستسلم من البداية', icon: '🔥' },
+                { text: 'غيرك استطاع المقاومة لما أنت لا تستطيع', icon: '🌟' },
+                { text: 'رزقك الله بالصحة فلا تفسد رزق الله', icon: '🤲' },
+                { text: 'كل نفس جديد هو انتصار', icon: '🌱' },
+                { text: 'أنت أقوى من هذه اللحظة', icon: '⚡' },
+                { text: 'تذكر سبب بدايتك', icon: '🎯' },
+                { text: 'هذه الرغبة ستزول.. وأنت ستبقى', icon: '🌈' }
+            ],
+            ACHIEVEMENTS: [
+                { id: 'first_day', name: 'اليوم الأول', icon: '🌟', desc: 'أول يوم بلا تدخين', points: 10 },
+                { id: 'week_1', name: 'أسبوع من الحرية', icon: '🏅', desc: '7 أيام بدون تدخين', points: 50 },
+                { id: 'week_2', name: 'نصف شهر', icon: '🎖️', desc: '14 يوماً من التحدي', points: 80 },
+                { id: 'month_1', name: 'شهر كامل', icon: '🏆', desc: '30 يوماً من الإقلاع', points: 150 },
+                { id: 'month_3', name: 'ثلاثة أشهر', icon: '💎', desc: '90 يوماً من الصحة', points: 300 },
+                { id: 'half_year', name: 'نصف عام', icon: '👑', desc: '180 يوماً من الحرية', points: 500 },
+                { id: 'year', name: 'عام كامل', icon: '🎊', desc: '365 يوماً بلا دخان', points: 1000 },
+                { id: 'money_saver', name: 'موفر ذكي', icon: '💰', desc: 'وفرت أكثر من 1000 جنيه', points: 75 },
+                { id: 'heart_hero', name: 'بطل القلب', icon: '❤️', desc: 'أنقذت أكثر من 10,000 نبضة', points: 100 }
+            ]
+        };
+
+        // ============================================
+        // APP CLASS
+        // ============================================
+        class App {
+            constructor() {
+                this.data = this.loadData();
+                this.preferences = this.loadPreferences();
+                this.currentSection = 'dashboard';
+                this.breathInterval = null;
+                this.focusInterval = null;
+                this.chartInstance = null;
+                this.onboardingStep = 0;
+                
+                this.onboardingSteps = [
+                    { type: 'input', question: 'ما هو اسمك؟', placeholder: 'اكتب اسمك...', key: 'name', validate: v => v.trim().length > 0 },
+                    { type: 'input', question: 'ما سعر علبة السجائر (بالجنيه المصري)؟', placeholder: 'مثال: 40', key: 'pricePerPack', validate: v => !isNaN(parseFloat(v)) && parseFloat(v) > 0 },
+                    { type: 'input', question: 'كم عدد السجائر التي تستهلكها يومياً؟', placeholder: 'مثال: 20', key: 'cigsPerDay', validate: v => !isNaN(parseFloat(v)) && parseFloat(v) > 0 },
+                    { type: 'confirm', question: '📊 هل أنت مستعد لبدء رحلتك؟', sub: 'سنقوم بحساب التوفير اليومي وتحسين صحتك.' }
+                ];
+                
+                this.init();
+            }
+
+            // ============================================
+            // DATA MANAGEMENT
+            // ============================================
+            loadData() {
+                const defaultData = {
+                    name: '', pricePerPack: 40, cigsPerDay: 20, currentCigsTarget: 20,
+                    days: 0, money: 0, heartbeats: 0, cigarettesAvoided: 0, oxygen: 68,
+                    points: 0, streak: 0, maxStreak: 0,
+                    calendar: {},
+                    dailyTasks: { date: '', tasks: { reduceCigarettes: false, breathingSession: false, substituteHabit: false } },
+                    emergencyLog: [], achievements: [], communityPosts: [],
+                    startDate: null, onboardingDone: false, level: 1,
+                    healthMetrics: { bloodPressure: 120, heartRate: 72, lungCapacity: 60, cortisol: 70 },
+                    planOpen: false, lastNotifDate: null
+                };
+                try {
+                    const stored = localStorage.getItem(CONFIG.STORAGE_KEY);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        const merged = { ...defaultData, ...parsed };
+                        if (!merged.dailyTasks?.tasks) merged.dailyTasks = { date: merged.dailyTasks?.date || '', tasks: { reduceCigarettes: false, breathingSession: false, substituteHabit: false } };
+                        if (!merged.calendar) merged.calendar = {};
+                        if (!merged.achievements) merged.achievements = [];
+                        if (!merged.healthMetrics) merged.healthMetrics = { bloodPressure: 120, heartRate: 72, lungCapacity: 60, cortisol: 70 };
+                        if (!merged.communityPosts) merged.communityPosts = [];
+                        if (!merged.emergencyLog) merged.emergencyLog = [];
+                        return merged;
+                    }
+                } catch (e) { console.warn('Failed to load data:', e); }
+                return defaultData;
+            }
+
+            saveData() {
+                try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(this.data)); } 
+                catch (e) { console.warn('Failed to save data:', e); }
+            }
+
+            loadPreferences() {
+                const defaults = { darkMode: false, notifications: true };
+                try {
+                    const stored = localStorage.getItem(CONFIG.PREFERENCES_KEY);
+                    if (stored) return { ...defaults, ...JSON.parse(stored) };
+                } catch (e) {}
+                return defaults;
+            }
+
+            savePreferences() {
+                try { localStorage.setItem(CONFIG.PREFERENCES_KEY, JSON.stringify(this.preferences)); } 
+                catch (e) {}
+            }
+
+            getToday() {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+            }
+
+            getYesterday() {
+                const d = new Date();
+                d.setDate(d.getDate() - 1);
+                return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+            }
+
+            getTodayStr() {
+                return new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            }
+
+            // ============================================
+            // STATS & ACHIEVEMENTS
+            // ============================================
+            updateStats() {
+                const d = this.data;
+                const costPerCig = d.pricePerPack / 20;
+                d.money = d.cigsPerDay * costPerCig * d.days;
+                d.heartbeats = d.cigsPerDay * 120 * d.days;
+                d.cigarettesAvoided = d.cigsPerDay * d.days;
+                d.oxygen = Math.min(94, 68 + (d.days * 0.35));
+                d.healthMetrics.bloodPressure = Math.max(100, 120 - (d.days * 0.08));
+                d.healthMetrics.heartRate = Math.max(60, 72 - (d.days * 0.06));
+                d.healthMetrics.lungCapacity = Math.min(95, 60 + (d.days * 0.3));
+                d.healthMetrics.cortisol = Math.max(30, 70 - (d.days * 0.2));
+                
+                if (d.days >= 365) d.level = 8;
+                else if (d.days >= 180) d.level = 7;
+                else if (d.days >= 90) d.level = 6;
+                else if (d.days >= 60) d.level = 5;
+                else if (d.days >= 30) d.level = 4;
+                else if (d.days >= 14) d.level = 3;
+                else if (d.days >= 7) d.level = 2;
+                else d.level = 1;
+                
+                this.checkAchievements();
+                this.saveData();
+            }
+
+            checkAchievements() {
+                const d = this.data;
+                const achieved = d.achievements || [];
+                
+                CONFIG.ACHIEVEMENTS.forEach(ach => {
+                    if (achieved.includes(ach.id)) return;
+                    let unlocked = false;
+                    switch(ach.id) {
+                        case 'first_day': if (d.days >= 1) unlocked = true; break;
+                        case 'week_1': if (d.days >= 7) unlocked = true; break;
+                        case 'week_2': if (d.days >= 14) unlocked = true; break;
+                        case 'month_1': if (d.days >= 30) unlocked = true; break;
+                        case 'month_3': if (d.days >= 90) unlocked = true; break;
+                        case 'half_year': if (d.days >= 180) unlocked = true; break;
+                        case 'year': if (d.days >= 365) unlocked = true; break;
+                        case 'money_saver': if (d.money >= 1000) unlocked = true; break;
+                        case 'heart_hero': if (d.heartbeats >= 10000) unlocked = true; break;
+                        default: break;
+                    }
+                    if (unlocked) {
+                        d.achievements.push(ach.id);
+                        d.points += ach.points;
+                        this.showNotification(`🏆 إنجاز جديد: ${ach.name}!`);
+                    }
+                });
+                
+                if (d.streak >= 7 && d.streak % 7 === 0) {
+                    d.points = (d.points || 0) + 20;
+                    this.showNotification(`🎯 ${d.streak} يوم متتالي! +20 نقطة`);
+                }
+            }
+
+            getQuitProgress() { return Math.min(100, Math.round((this.data.days / 100) * 100)); }
+            getCommitmentRate() {
+                const { calendar } = this.data;
+                let success = 0, total = 0;
+                for (const key in calendar) {
+                    if (calendar[key] === 'success') success++;
+                    if (calendar[key] !== 'pending') total++;
+                }
+                return total > 0 ? Math.round((success / total) * 100) : 0;
+            }
+
+            getLevelName(level) {
+                const levels = ['', 'مبتدئ', 'مستكشف', 'مثابر', 'مقاتل', 'بطل', 'أسطورة', 'قدوة', 'نفس جديد'];
+                return levels[level] || 'مبتدئ';
+            }
+
+            getDailyTip() {
+                const tips = [
+                    'الرغبة في التدخين تستمر فقط 5-10 دقائق، اشغل نفسك خلالها.',
+                    'تغيير روتين الصباح يقلل فرصة التدخين بنسبة 40%.',
+                    'استخدم تطبيقاً لتتبع المال الموفر، كل سيجارة = 0.5$.',
+                    'تمارين التنفس العميق تخفض الرغبة في التدخين فوراً.',
+                    'شرب الماء البارد يخفف من أعراض الانسحاب.',
+                    'المشي لمدة 10 دقائق يقلل التوتر والرغبة في التدخين.'
+                ];
+                return tips[Math.floor(Math.random() * tips.length)];
+            }
+
+            showNotification(message) {
+                if (!this.preferences.notifications) return;
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('نَفَس', { body: message, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌿</text></svg>' });
+                }
+                const dot = document.getElementById('notifDot');
+                if (dot) { dot.classList.remove('hidden'); setTimeout(() => dot.classList.add('hidden'), 5000); }
+            }
+
+            // ============================================
+            // INIT
+            // ============================================
+            init() {
+                this.saveData();
+                this.applyPreferences();
+                
+                if (this.data.onboardingDone && this.data.name) {
+                    document.getElementById('appLayout').classList.add('active');
+                    document.getElementById('appFooter').classList.add('active');
+                    document.getElementById('onboardingOverlay').classList.remove('active');
+                    
+                    // التحقق اليومي
+                    const today = this.getToday();
+                    if (this.data.dailyTasks.date !== today) {
+                        const oldStreak = this.data.streak || 0;
+                        this.data.dailyTasks.date = today;
+                        this.data.dailyTasks.tasks = { reduceCigarettes: false, breathingSession: false, substituteHabit: false };
+                        
+                        const yesterday = this.getYesterday();
+                        if (this.data.calendar[yesterday] === 'success') {
+                            this.data.streak = oldStreak + 1;
+                            if (this.data.streak > this.data.maxStreak) this.data.maxStreak = this.data.streak;
+                            if (this.data.streak >= 7 && this.data.streak % 7 === 0) {
+                                this.data.points = (this.data.points || 0) + 20;
+                                this.showNotification(`🎯 ${this.data.streak} يوم متتالي! +20 نقطة`);
+                            }
+                        } else if (this.data.calendar[yesterday] === 'fail') {
+                            this.data.streak = 0;
+                        }
+                        this.saveData();
+                        this.showNotification('🌅 يوم جديد! أكمل مهام رحلة اليوم.');
+                    }
+                    
+                    this.updateUI();
+                    this.showSplashAndStart();
+                } else {
+                    this.showSplashAndOnboarding();
+                }
+                
+                this.updateStatsDaily();
+                this.setupNotifications();
+                this.bindEvents();
+            }
+
+            showSplashAndStart() {
+                const splash = document.getElementById('splashScreen');
+                setTimeout(() => {
+                    splash.classList.add('hide');
+                    setTimeout(() => splash.style.display = 'none', 800);
+                }, 1800);
+            }
+
+            showSplashAndOnboarding() {
+                const splash = document.getElementById('splashScreen');
+                setTimeout(() => {
+                    splash.classList.add('hide');
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                        document.getElementById('onboardingOverlay').classList.add('active');
+                        this.renderOnboarding(0);
+                    }, 800);
+                }, 1500);
+            }
+
+            // ============================================
+            // ONBOARDING
+            // ============================================
+            renderOnboarding(stepIndex) {
+                const step = this.onboardingSteps[stepIndex];
+                if (!step) { this.finishOnboarding(); return; }
+                
+                const container = document.getElementById('onboardingContent');
+                let html = '';
+                
+                if (step.type === 'input') {
+                    html = `
+                        <div class="question">${step.question}</div>
+                        <input type="text" id="onboardingInput" placeholder="${step.placeholder || ''}" 
+                               value="${this.data[step.key] || ''}" autofocus>
+                        <button class="btn-next" id="onboardingNext">التالي <i class="fas fa-arrow-left"></i></button>
+                        <div class="step-indicator">خطوة ${stepIndex+1} من ${this.onboardingSteps.length}</div>
+                    `;
+                } else if (step.type === 'confirm') {
+                    html = `
+                        <div class="greeting"><i class="fas fa-smile"></i> مرحباً ${this.data.name}!</div>
+                        <div class="question" style="font-size:1.1rem;">${step.question}</div>
+                        <p style="margin:0.5rem 0;opacity:0.7;">${step.sub}</p>
+                        <p style="font-size:0.9rem;background:rgba(126,200,160,0.12);padding:0.4rem;border-radius:30px;">
+                            سعر العلبة: ${this.data.pricePerPack} ج.م | يومياً: ${this.data.cigsPerDay} سجائر
+                        </p>
+                        <button class="btn-next" id="onboardingNext">🚀 ابدأ رحلتي الآن</button>
+                        <div class="step-indicator">خطوة ${stepIndex+1} من ${this.onboardingSteps.length}</div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+                
+                document.getElementById('onboardingNext')?.addEventListener('click', () => {
+                    this.handleOnboardingNext(step);
+                });
+                
+                const input = document.getElementById('onboardingInput');
+                if (input) {
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.handleOnboardingNext(step);
+                    });
+                    setTimeout(() => input.focus(), 100);
+                }
+            }
+
+            handleOnboardingNext(step) {
+                if (step.type === 'input') {
+                    const input = document.getElementById('onboardingInput');
+                    const val = input ? input.value.trim() : '';
+                    if (step.validate && !step.validate(val)) {
+                        alert('⚠️ الرجاء إدخال قيمة صحيحة.');
+                        return;
+                    }
+                    if (step.key === 'name') this.data.name = val;
+                    else if (step.key === 'pricePerPack') this.data.pricePerPack = parseFloat(val);
+                    else if (step.key === 'cigsPerDay') {
+                        this.data.cigsPerDay = parseFloat(val);
+                        this.data.currentCigsTarget = parseFloat(val);
+                    }
+                    this.onboardingStep++;
+                    this.renderOnboarding(this.onboardingStep);
+                } else if (step.type === 'confirm') {
+                    this.finishOnboarding();
+                }
+            }
+
+            finishOnboarding() {
+                const d = this.data;
+                d.onboardingDone = true;
+                d.startDate = new Date().toISOString();
+                const today = this.getToday();
+                d.calendar[today] = 'success';
+                d.days = 1;
+                d.dailyTasks.date = today;
+                d.dailyTasks.tasks = { reduceCigarettes: false, breathingSession: false, substituteHabit: false };
+                
+                const costPerCig = d.pricePerPack / 20;
+                d.money = d.cigsPerDay * costPerCig;
+                d.heartbeats = d.cigsPerDay * 120;
+                d.cigarettesAvoided = d.cigsPerDay;
+                d.oxygen = 68.5;
+                d.points = 10;
+                d.streak = 1;
+                d.maxStreak = 1;
+                d.achievements = ['first_day'];
+                
+                this.saveData();
+                document.getElementById('onboardingOverlay').classList.remove('active');
+                document.getElementById('appLayout').classList.add('active');
+                document.getElementById('appFooter').classList.add('active');
+                this.updateUI();
+                this.showNotification('🎉 مرحباً بك في نَفَس! ابدأ رحلتك نحو حياة صحية.');
+            }
+
+            // ============================================
+            // UI UPDATE
+            // ============================================
+            updateUI() {
+                const d = this.data;
+                document.getElementById('userGreeting').innerHTML = `مرحباً ${d.name || 'زميلنا'} 👋`;
+                document.getElementById('userLevel').textContent = this.getLevelName(d.level);
+                document.getElementById('pointsDisplay').textContent = d.points || 0;
+                document.getElementById('streakDisplay').textContent = d.streak || 0;
+                
+                const badge = document.getElementById('achievementBadge');
+                if (badge) {
+                    const count = d.achievements ? d.achievements.length : 0;
+                    badge.textContent = count;
+                    badge.classList.toggle('hidden', count === 0);
+                }
+                
+                this.renderSection(this.currentSection);
+            }
+
+            updateStatsDaily() {
+                setInterval(() => { this.updateStats(); this.updateUI(); }, 3600000);
+            }
+
+            // ============================================
+            // SECTION RENDERING
+            // ============================================
+            renderSection(section) {
+                const container = document.getElementById('contentArea');
+                container.innerHTML = '';
+                switch(section) {
+                    case 'dashboard': this.renderDashboard(container); break;
+                    case 'journey': this.renderJourney(container); break;
+                    case 'health': this.renderHealth(container); break;
+                    case 'community': this.renderCommunity(container); break;
+                    case 'library': this.renderLibrary(container); break;
+                    case 'achievements': this.renderAchievements(container); break;
+                    default: this.renderDashboard(container);
+                }
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.toggle('active', el.dataset.section === section);
+                });
+            }
+
+            navigateTo(section) {
+                this.currentSection = section;
+                this.renderSection(section);
+                document.getElementById('sidebar').classList.remove('open');
+            }
+
+            // ---- Dashboard ----
+            renderDashboard(container) {
+                const d = this.data;
+                const quitProgress = this.getQuitProgress();
+                const commitmentRate = this.getCommitmentRate();
+                
+                container.innerHTML = `
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                            <div class="stat-value">${d.days}</div>
+                            <div class="stat-label">أيام بدون تدخين</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                            <div class="stat-value">${Math.round(d.money)}</div>
+                            <div class="stat-label">جنيه موفر</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-heartbeat"></i></div>
+                            <div class="stat-value">${Math.round(d.heartbeats)}</div>
+                            <div class="stat-label">نبضات منقذة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-ban"></i></div>
+                            <div class="stat-value">${Math.round(d.cigarettesAvoided)}</div>
+                            <div class="stat-label">سجائر تجنبتها</div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-charts">
+                        <div class="chart-card">
+                            <h4><i class="fas fa-chart-line"></i> التقدم نحو الإقلاع</h4>
+                            <div class="chart-wrapper"><canvas id="progressChart"></canvas></div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-top:0.5rem;">
+                                <span>🎯 الإقلاع النهائي: ${quitProgress}%</span>
+                                <span>✅ الالتزام: ${commitmentRate}%</span>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4><i class="fas fa-heart"></i> المؤشرات الصحية</h4>
+                            <div class="health-grid">
+                                <div class="health-gauge">
+                                    <div class="gauge-value">${Math.round(d.oxygen)}%</div>
+                                    <div class="gauge-label">الأكسجين</div>
+                                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.round(d.oxygen)}%;background:var(--secondary);"></div></div>
+                                </div>
+                                <div class="health-gauge">
+                                    <div class="gauge-value">${Math.round(d.healthMetrics.bloodPressure)}</div>
+                                    <div class="gauge-label">ضغط الدم</div>
+                                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.round((d.healthMetrics.bloodPressure / 140) * 100)}%;background:#D4A843;"></div></div>
+                                </div>
+                                <div class="health-gauge">
+                                    <div class="gauge-value">${Math.round(d.healthMetrics.lungCapacity)}%</div>
+                                    <div class="gauge-label">سعة الرئة</div>
+                                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.round(d.healthMetrics.lungCapacity)}%;background:#7EC8A0;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top:1rem;display:flex;gap:0.8rem;flex-wrap:wrap;">
+                        <button class="btn-primary" onclick="app.navigateTo('journey')">
+                            <i class="fas fa-road"></i> رحلة اليوم
+                        </button>
+                        <button class="btn-secondary" onclick="app.openFocusMode()">
+                            <i class="fas fa-spa"></i> وضع التركيز
+                        </button>
+                        <button class="btn-secondary" onclick="app.openEmergency()">
+                            <i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> طوارئ
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top:1rem;background:var(--bg-card);border-radius:var(--radius-sm);padding:1rem;box-shadow:var(--shadow);">
+                        <p style="font-weight:600;display:flex;align-items:center;gap:8px;">
+                            <i class="fas fa-star" style="color:var(--gold);"></i> نصيحة اليوم
+                        </p>
+                        <p style="opacity:0.7;margin-top:0.3rem;">${this.getDailyTip()}</p>
+                    </div>
+                `;
+                
+                setTimeout(() => this.renderChart(), 200);
+            }
+
+            renderChart() {
+                const canvas = document.getElementById('progressChart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const days = Math.max(this.data.days, 30);
+                const labels = [];
+                const quitData = [];
+                const targetData = [];
+                
+                for (let i = 0; i < 30; i++) {
+                    labels.push(`اليوم ${i+1}`);
+                    const dayNum = i + 1;
+                    const quitValue = Math.min(100, (dayNum / 100) * 100);
+                    quitData.push(quitValue);
+                    const targetVal = Math.max(0, 100 - (dayNum * 1.2));
+                    targetData.push(Math.min(100, targetVal));
+                }
+                
+                if (this.chartInstance) { this.chartInstance.destroy(); }
+                
+                this.chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'نسبة الإقلاع',
+                                data: quitData,
+                                borderColor: '#7EC8A0',
+                                backgroundColor: 'rgba(126, 200, 160, 0.1)',
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 3,
+                                pointBackgroundColor: '#7EC8A0'
+                            },
+                            {
+                                label: 'الهدف اليومي',
+                                data: targetData,
+                                borderColor: '#D4A843',
+                                backgroundColor: 'rgba(212, 168, 67, 0.05)',
+                                fill: true,
+                                tension: 0.4,
+                                borderDash: [6, 4],
+                                pointRadius: 2,
+                                pointBackgroundColor: '#D4A843'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom',
+                                labels: { font: { family: 'Tajawal', size: 11 } }
+                            }
+                        },
+                        scales: {
+                            y: { min: 0, max: 100, ticks: { font: { family: 'Tajawal', size: 10 } } },
+                            x: { ticks: { font: { family: 'Tajawal', size: 9 }, maxTicksLimit: 10 } }
+                        }
+                    }
+                });
+            }
+
+            // ---- Journey ----
+            renderJourney(container) {
+                const d = this.data;
+                const tasks = d.dailyTasks.tasks;
+                const targetCigs = Math.ceil(d.currentCigsTarget);
+                
+                const taskList = [
+                    { id: 'reduceCigarettes', icon: '📉', title: 'تقليل عدد السجائر', 
+                      desc: `الهدف اليوم: ${targetCigs} سجائر (تم تقليل ${Math.max(0, d.cigsPerDay - targetCigs)} سجائر)`, 
+                      done: tasks.reduceCigarettes },
+                    { id: 'breathingSession', icon: '🧘', title: 'جلسة تنفس عميق', 
+                      desc: 'قم بجلسة تنفس لمدة 3 دقائق (شهيق 4 ثوان، زفير 6 ثوان)', 
+                      done: tasks.breathingSession },
+                    { id: 'substituteHabit', icon: '🍬', title: 'استبدال السجائر بالعلكة', 
+                      desc: 'عند الرغبة في التدخين، استخدم علكة خالية من السكر أو تسالي صحية', 
+                      done: tasks.substituteHabit }
+                ];
+                
+                const allDone = tasks.reduceCigarettes && tasks.breathingSession && tasks.substituteHabit;
+                const todayStr = this.getTodayStr();
+                
+                container.innerHTML = `
+                    <div class="journey-header">
+                        <h2><i class="fas fa-road"></i> رحلة اليوم - ${todayStr}</h2>
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <span style="font-size:0.8rem;opacity:0.6;">
+                                <i class="fas fa-fire" style="color:#FF6B35;"></i> ${d.streak || 0} يوم متتالي
+                            </span>
+                            <span style="font-size:0.8rem;opacity:0.6;">
+                                <i class="fas fa-star" style="color:var(--gold);"></i> ${d.points || 0} نقطة
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="journey-tasks">
+                        ${taskList.map(task => `
+                            <div class="task-item" data-task="${task.id}">
+                                <div class="task-icon">${task.icon}</div>
+                                <div class="task-info">
+                                    <h4>${task.title}</h4>
+                                    <p>${task.desc}</p>
+                                </div>
+                                <div class="task-status ${task.done ? 'done' : ''}">
+                                    ${task.done ? '✅' : '◻️'}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="journey-submit">
+                        <button class="btn-primary" id="submitJourneyBtn" ${allDone ? '' : 'disabled'}>
+                            ${allDone ? '✅ أكملت رحلة اليوم' : '⚠️ أكمل جميع الأنشطة أولاً'}
+                        </button>
+                        <button class="btn-secondary" id="closeJourneyBtn">
+                            <i class="fas fa-times"></i> إغلاق
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top:1rem;background:rgba(126,200,160,0.08);border-radius:var(--radius-sm);padding:1rem;">
+                        <p style="font-size:0.85rem;display:flex;align-items:center;gap:8px;">
+                            <i class="fas fa-lightbulb" style="color:var(--gold);"></i>
+                            <strong>تذكير:</strong> ${this.getDailyTip()}
+                        </p>
+                    </div>
+                `;
+                
+                document.querySelectorAll('.task-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const taskId = el.dataset.task;
+                        if (!taskId) return;
+                        this.data.dailyTasks.tasks[taskId] = !this.data.dailyTasks.tasks[taskId];
+                        this.saveData();
+                        this.renderJourney(container);
+                    });
+                });
+                
+                document.getElementById('submitJourneyBtn')?.addEventListener('click', () => this.submitJourney());
+                document.getElementById('closeJourneyBtn')?.addEventListener('click', () => this.navigateTo('dashboard'));
+            }
+
+            submitJourney() {
+                const d = this.data;
+                const tasks = d.dailyTasks.tasks;
+                
+                if (!tasks.reduceCigarettes || !tasks.breathingSession || !tasks.substituteHabit) {
+                    alert('⚠️ الرجاء إكمال جميع الأنشطة قبل الإرسال.');
+                    return;
+                }
+                
+                const today = this.getToday();
+                d.calendar[today] = 'success';
+                
+                if (d.days % 2 === 0 && d.currentCigsTarget > 0) {
+                    d.currentCigsTarget = Math.max(0, d.currentCigsTarget - 1);
+                }
+                
+                d.days += 1;
+                const costPerCig = d.pricePerPack / 20;
+                d.money += d.cigsPerDay * costPerCig;
+                d.heartbeats += d.cigsPerDay * 120;
+                d.cigarettesAvoided += d.cigsPerDay;
+                d.oxygen = Math.min(94, d.oxygen + 0.4);
+                d.points += 5;
+                
+                d.dailyTasks.tasks = { reduceCigarettes: false, breathingSession: false, substituteHabit: false };
+                d.dailyTasks.date = today;
+                
+                this.updateStats();
+                this.saveData();
+                this.updateUI();
+                this.showNotification('🎉 أحسنت! تم تسجيل رحلة اليوم بنجاح.');
+                this.navigateTo('dashboard');
+            }
+
+            // ---- Health ----
+            renderHealth(container) {
+                const d = this.data;
+                const metrics = d.healthMetrics;
+                
+                container.innerHTML = `
+                    <h2 style="margin-bottom:1rem;"><i class="fas fa-heartbeat" style="color:var(--secondary);"></i> مؤشراتي الصحية</h2>
+                    
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                        ${[
+                            { label: 'نسبة الأكسجين', value: Math.round(d.oxygen), max: 100, unit: '%', color: '#7EC8A0' },
+                            { label: 'ضغط الدم', value: Math.round(metrics.bloodPressure), max: 140, unit: 'mmHg', color: '#D4A843' },
+                            { label: 'معدل ضربات القلب', value: Math.round(metrics.heartRate), max: 100, unit: 'bpm', color: '#FF6B35' },
+                            { label: 'سعة الرئة', value: Math.round(metrics.lungCapacity), max: 100, unit: '%', color: '#4A9E6E' },
+                            { label: 'مستوى التوتر', value: Math.round(metrics.cortisol), max: 100, unit: '%', color: '#C72A2A' }
+                        ].map(m => `
+                            <div class="health-gauge">
+                                <div class="gauge-value" style="color:${m.color};">${m.value}${m.unit}</div>
+                                <div class="gauge-label">${m.label}</div>
+                                <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(100, (m.value / m.max) * 100)}%;background:${m.color};"></div></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="background:var(--bg-card);border-radius:var(--radius-sm);padding:1.2rem;box-shadow:var(--shadow);">
+                        <h4 style="display:flex;align-items:center;gap:8px;margin-bottom:0.5rem;">
+                            <i class="fas fa-clock" style="color:var(--gold);"></i> جدول التعافي بعد الإقلاع
+                        </h4>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.85rem;">
+                            <div><span style="font-weight:700;">20 دقيقة:</span> يعود ضغط الدم للطبيعي</div>
+                            <div><span style="font-weight:700;">8 ساعات:</span> انخفاض أول أكسيد الكربون</div>
+                            <div><span style="font-weight:700;">24 ساعة:</span> انخفاض خطر النوبة القلبية</div>
+                            <div><span style="font-weight:700;">48 ساعة:</span> تحسن حاسة الشم والتذوق</div>
+                            <div><span style="font-weight:700;">72 ساعة:</span> تنفس أسهل</div>
+                            <div><span style="font-weight:700;">2-12 أسبوع:</span> تحسن الدورة الدموية</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ---- Community ----
+            renderCommunity(container) {
+                const posts = this.data.communityPosts || [];
+                
+                container.innerHTML = `
+                    <h2 style="margin-bottom:1rem;"><i class="fas fa-users" style="color:var(--gold);"></i> المجتمع</h2>
+                    
+                    <div style="display:flex;gap:0.8rem;margin-bottom:1rem;flex-wrap:wrap;">
+                        <button class="btn-primary" id="openCommunityModalBtn">
+                            <i class="fas fa-pen"></i> شارك تجربتك
+                        </button>
+                    </div>
+                    
+                    <div class="community-feed">
+                        ${posts.length === 0 ? `
+                            <div style="text-align:center;padding:2rem;opacity:0.5;">
+                                <i class="fas fa-comments" style="font-size:3rem;display:block;margin-bottom:0.5rem;"></i>
+                                <p>لا توجد تجارب بعد. كن أول من يشارك قصته!</p>
+                            </div>
+                        ` : posts.map(post => `
+                            <div class="post-card">
+                                <div class="post-header">
+                                    <div class="post-avatar">${post.author ? post.author.charAt(0).toUpperCase() : 'م'}</div>
+                                    <div>
+                                        <div class="post-name">${post.author || 'مجهول'}</div>
+                                        <div class="post-time">${new Date(post.date).toLocaleDateString('ar-EG')}</div>
+                                    </div>
+                                </div>
+                                <div class="post-text">${post.text}</div>
+                                <div class="post-actions">
+                                    <button><i class="fas fa-heart"></i> ${post.likes || 0}</button>
+                                    <button><i class="fas fa-comment"></i> ${post.comments || 0}</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                document.getElementById('openCommunityModalBtn')?.addEventListener('click', () => {
+                    document.getElementById('communityModal').classList.add('active');
+                });
+            }
+
+            // ---- Library ----
+            renderLibrary(container) {
+                const articles = [
+                    { tag: 'علمي', title: 'كيف يتعافى جسمك خلال 20 دقيقة', desc: 'رحلة التعافي المذهلة تبدأ فوراً بعد آخر سيجارة', readTime: '3 دقائق' },
+                    { tag: 'نفسي', title: 'التعامل مع الفراغ بعد الإقلاع', desc: 'استبدال العادة بتمارين وأنشطة جديدة', readTime: '5 دقائق' },
+                    { tag: 'قصص', title: 'مقابلة سارة: أقلعت بعد 3 محاولات', desc: 'قصة ملهمة تتحدى الإدمان', readTime: '4 دقائق' },
+                    { tag: 'علمي', title: 'تأثير التدخين على الجهاز التنفسي', desc: 'كيف يدمر التدخين رئتيك وما هي آلية التعافي', readTime: '6 دقائق' },
+                    { tag: 'نفسي', title: 'استراتيجيات التغلب على الرغبة الملحة', desc: 'تقنيات عملية للتعامل مع لحظات الضعف', readTime: '4 دقائق' },
+                    { tag: 'قصص', title: 'رحلة خالد: من علبة يومياً إلى حياة جديدة', desc: 'قصة نجاح ملهمة بعد 20 عاماً من التدخين', readTime: '7 دقائق' }
+                ];
+                
+                container.innerHTML = `
+                    <h2 style="margin-bottom:1rem;"><i class="fas fa-book-open" style="color:var(--secondary);"></i> المكتبة المعرفية</h2>
+                    
+                    <div class="library-grid">
+                        ${articles.map(article => `
+                            <div class="article-card" onclick="app.openArticle('${article.title}')">
+                                <div class="article-tag">${article.tag}</div>
+                                <h4>${article.title}</h4>
+                                <p>${article.desc}</p>
+                                <div class="article-read-time"><i class="fas fa-clock"></i> ${article.readTime}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            openArticle(title) {
+                alert(`📖 ${title}\n\nهذا المقال قيد التطوير. سيتم إضافته قريباً!\n\nشكراً لاهتمامك بمعرفة المزيد عن رحلة الإقلاع.`);
+            }
+
+            // ---- Achievements ----
+            renderAchievements(container) {
+                const d = this.data;
+                const achieved = d.achievements || [];
+                
+                container.innerHTML = `
+                    <h2 style="margin-bottom:1rem;"><i class="fas fa-trophy" style="color:var(--gold);"></i> إنجازاتي</h2>
+                    
+                    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+                        <span style="background:var(--bg-card);padding:0.3rem 1rem;border-radius:60px;font-size:0.8rem;">
+                            <i class="fas fa-star" style="color:var(--gold);"></i> ${d.points || 0} نقطة
+                        </span>
+                        <span style="background:var(--bg-card);padding:0.3rem 1rem;border-radius:60px;font-size:0.8rem;">
+                            <i class="fas fa-fire" style="color:#FF6B35;"></i> ${d.streak || 0} يوم متتالي
+                        </span>
+                        <span style="background:var(--bg-card);padding:0.3rem 1rem;border-radius:60px;font-size:0.8rem;">
+                            <i class="fas fa-medal" style="color:#7EC8A0;"></i> ${achieved.length} إنجاز
+                        </span>
+                    </div>
+                    
+                    <div class="achievements-grid">
+                        ${CONFIG.ACHIEVEMENTS.map(ach => {
+                            const isUnlocked = achieved.includes(ach.id);
+                            return `
+                                <div class="achievement-card">
+                                    <div class="ach-icon ${isUnlocked ? '' : 'locked'}">${ach.icon}</div>
+                                    <div class="ach-name">${ach.name}</div>
+                                    <div class="ach-desc">${ach.desc}</div>
+                                    <div class="ach-progress">
+                                        <div class="ach-fill" style="width:${isUnlocked ? 100 : 0}%;"></div>
+                                    </div>
+                                    <div style="font-size:0.6rem;opacity:0.4;margin-top:0.2rem;">
+                                        ${isUnlocked ? '✅ مكتسب' : `🔒 +${ach.points} نقطة`}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // ============================================
+            // PREFERENCES
+            // ============================================
+            applyPreferences() {
+                document.documentElement.setAttribute('data-theme', this.preferences.darkMode ? 'dark' : 'light');
+                const darkSwitch = document.getElementById('darkModeSwitch');
+                if (darkSwitch) darkSwitch.classList.toggle('active', this.preferences.darkMode);
+                const notifSwitch = document.getElementById('notifSwitch');
+                if (notifSwitch) notifSwitch.classList.toggle('active', this.preferences.notifications);
+            }
+
+            toggleDarkMode() {
+                this.preferences.darkMode = !this.preferences.darkMode;
+                this.savePreferences();
+                this.applyPreferences();
+            }
+
+            toggleNotifications() {
+                this.preferences.notifications = !this.preferences.notifications;
+                this.savePreferences();
+                this.applyPreferences();
+                if (this.preferences.notifications && 'Notification' in window && Notification.permission !== 'granted') {
+                    Notification.requestPermission();
+                }
+            }
+
+            // ============================================
+            // EMERGENCY & FOCUS
+            // ============================================
+            openEmergency() {
+                document.getElementById('emergencyModal').classList.add('active');
+                const quote = CONFIG.QUOTES[Math.floor(Math.random() * CONFIG.QUOTES.length)];
+                document.getElementById('quoteText').textContent = `${quote.icon} ${quote.text}`;
+                document.getElementById('emergencyReason').value = '';
+                if (this.breathInterval) { clearInterval(this.breathInterval); this.breathInterval = null; }
+                document.getElementById('breathTimer').style.display = 'none';
+                document.getElementById('breathTimer').textContent = '⏱️ 00:30';
+                document.getElementById('breathBtn').querySelector('span').textContent = 'تمرين التنفس البطيء';
+                document.getElementById('breathBtn').querySelector('i').className = 'fas fa-play-circle';
+            }
+
+            closeEmergency(saveReason = true) {
+                document.getElementById('emergencyModal').classList.remove('active');
+                if (this.breathInterval) { clearInterval(this.breathInterval); this.breathInterval = null; }
+                const reason = document.getElementById('emergencyReason').value.trim();
+                if (saveReason && reason.length > 0) {
+                    this.data.emergencyLog.push({ date: new Date().toISOString(), reason: reason });
+                    this.saveData();
+                    this.showNotification('🧠 تم تسجيل تحليلك النفسي. أنت قوي!');
+                }
+            }
+
+            startBreathing() {
+                const btn = document.getElementById('breathBtn');
+                const timer = document.getElementById('breathTimer');
+                
+                if (this.breathInterval) {
+                    clearInterval(this.breathInterval);
+                    this.breathInterval = null;
+                    btn.querySelector('span').textContent = 'تمرين التنفس البطيء';
+                    btn.querySelector('i').className = 'fas fa-play-circle';
+                    timer.style.display = 'none';
+                    return;
+                }
+                
+                btn.querySelector('span').textContent = '⏹️ إيقاف';
+                btn.querySelector('i').className = 'fas fa-stop-circle';
+                timer.style.display = 'block';
+                timer.textContent = '⏱️ 00:30';
+                timer.className = 'breath-timer breathing-active';
+                
+                let seconds = 30;
+                this.breathInterval = setInterval(() => {
+                    seconds--;
+                    if (seconds <= 0) {
+                        clearInterval(this.breathInterval);
+                        this.breathInterval = null;
+                        timer.textContent = '✅ تم!';
+                        timer.className = 'breath-timer';
+                        btn.querySelector('span').textContent = 'تمرين التنفس البطيء';
+                        btn.querySelector('i').className = 'fas fa-play-circle';
+                        setTimeout(() => timer.style.display = 'none', 1500);
+                        this.showNotification('🌿 أحسنت! أكملت جلسة التنفس.');
+                        return;
+                    }
+                    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+                    const secs = String(seconds % 60).padStart(2, '0');
+                    timer.textContent = `⏱️ ${mins}:${secs}`;
+                }, 1000);
+            }
+
+            openFocusMode() {
+                document.getElementById('focusModal').classList.add('active');
+                document.getElementById('focusTimer').textContent = '05:00';
+                document.getElementById('focusStartBtn').innerHTML = '<i class="fas fa-play"></i> ابدأ';
+                if (this.focusInterval) { clearInterval(this.focusInterval); this.focusInterval = null; }
+            }
+
+            startFocus() {
+                const timer = document.getElementById('focusTimer');
+                const btn = document.getElementById('focusStartBtn');
+                
+                if (this.focusInterval) {
+                    clearInterval(this.focusInterval);
+                    this.focusInterval = null;
+                    btn.innerHTML = '<i class="fas fa-play"></i> ابدأ';
+                    return;
+                }
+                
+                let time = 5 * 60;
+                btn.innerHTML = '<i class="fas fa-stop"></i> إيقاف';
+                
+                this.focusInterval = setInterval(() => {
+                    time--;
+                    if (time <= 0) {
+                        clearInterval(this.focusInterval);
+                        this.focusInterval = null;
+                        timer.textContent = '✅ تم!';
+                        btn.innerHTML = '<i class="fas fa-play"></i> ابدأ';
+                        this.showNotification('🧘 رائعة! أكملت جلسة التركيز.');
+                        return;
+                    }
+                    const mins = String(Math.floor(time / 60)).padStart(2, '0');
+                    const secs = String(time % 60).padStart(2, '0');
+                    timer.textContent = `${mins}:${secs}`;
+                }, 1000);
+            }
+
+            // ============================================
+            // SETTINGS
+            // ============================================
+            resetJourney() {
+                if (!confirm('⚠️ هل أنت متأكد من إعادة بدء الرحلة؟ سيتم حذف جميع البيانات.')) return;
+                if (!confirm('❗ هذا الإجراء لا يمكن التراجع عنه. هل تريد المتابعة؟')) return;
+                
+                const d = this.data;
+                d.days = 0; d.money = 0; d.heartbeats = 0; d.cigarettesAvoided = 0; d.oxygen = 68;
+                d.points = 0; d.streak = 0; d.maxStreak = 0;
+                d.calendar = {};
+                d.dailyTasks = { date: '', tasks: { reduceCigarettes: false, breathingSession: false, substituteHabit: false } };
+                d.emergencyLog = []; d.achievements = [];
+                d.currentCigsTarget = d.cigsPerDay;
+                d.healthMetrics = { bloodPressure: 120, heartRate: 72, lungCapacity: 60, cortisol: 70 };
+                
+                const today = this.getToday();
+                d.calendar[today] = 'success';
+                d.days = 1; d.points = 10; d.streak = 1; d.maxStreak = 1; d.achievements = ['first_day'];
+                const costPerCig = d.pricePerPack / 20;
+                d.money = d.cigsPerDay * costPerCig;
+                d.heartbeats = d.cigsPerDay * 120;
+                d.cigarettesAvoided = d.cigsPerDay;
+                d.oxygen = 68.5;
+                
+                this.saveData();
+                this.updateUI();
+                document.getElementById('settingsModal').classList.remove('active');
+                this.showNotification('🔄 تم إعادة بدء الرحلة بنجاح!');
+            }
+
+            changeInfo() {
+                document.getElementById('settingsModal').classList.remove('active');
+                document.getElementById('onboardingOverlay').classList.add('active');
+                this.onboardingStep = 0;
+                this.renderOnboarding(0);
+            }
+
+            refreshJourney() {
+                const today = this.getToday();
+                this.data.dailyTasks.date = today;
+                this.data.dailyTasks.tasks = { reduceCigarettes: false, breathingSession: false, substituteHabit: false };
+                this.saveData();
+                this.updateUI();
+                document.getElementById('settingsModal').classList.remove('active');
+                this.showNotification('🔄 تم تحديث الرحلة! أكمل مهام اليوم.');
+            }
+
+            exportReport() {
+                const d = this.data;
+                const report = `
+                    تقرير نَفَس الأسبوعي
+                    ====================
+                    
+                    الاسم: ${d.name || 'مجهول'}
+                    التاريخ: ${new Date().toLocaleDateString('ar-EG')}
+                    
+                    الإحصائيات:
+                    - أيام بدون تدخين: ${d.days}
+                    - المال الموفر: ${Math.round(d.money)} ج.م
+                    - النبضات المنقذة: ${Math.round(d.heartbeats)}
+                    - السجائر المتجنبة: ${Math.round(d.cigarettesAvoided)}
+                    - مستوى الأكسجين: ${Math.round(d.oxygen)}%
+                    - النقاط: ${d.points}
+                    - أطول سلسلة متتالية: ${d.maxStreak || 0}
+                    
+                    المؤشرات الصحية:
+                    - ضغط الدم: ${Math.round(d.healthMetrics.bloodPressure)} mmHg
+                    - معدل ضربات القلب: ${Math.round(d.healthMetrics.heartRate)} bpm
+                    - سعة الرئة: ${Math.round(d.healthMetrics.lungCapacity)}%
+                    - مستوى التوتر: ${Math.round(d.healthMetrics.cortisol)}%
+                    
+                    التقدم نحو الإقلاع: ${this.getQuitProgress()}%
+                    نسبة الالتزام: ${this.getCommitmentRate()}%
+                    
+                    الإنجازات: ${(d.achievements || []).length} إنجاز مكتسب
+                    
+                    ---
+                    نَفَس - كل نفس جديد.. حياة بلا دخان
+                `;
+                
+                const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `تقرير_نفس_${new Date().toISOString().slice(0,10)}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showNotification('📄 تم تصدير التقرير بنجاح!');
+            }
+
+            // ============================================
+            // COMMUNITY POST
+            // ============================================
+            sendCommunityPost() {
+                const name = document.getElementById('communityName').value.trim() || 'مجهول';
+                const text = document.getElementById('communityText').value.trim();
+                
+                if (!text || text.length < 10) {
+                    alert('⚠️ الرجاء كتابة تجربة كاملة (على الأقل 10 أحرف).');
+                    return;
+                }
+                
+                this.data.communityPosts.unshift({
+                    author: name,
+                    text: text,
+                    date: new Date().toISOString(),
+                    likes: 0,
+                    comments: 0
+                });
+                
+                this.saveData();
+                this.sendToTelegram(name, text);
+                
+                document.getElementById('communityText').value = '';
+                document.getElementById('communityModal').classList.remove('active');
+                this.showNotification('📝 تم نشر تجربتك بنجاح! شكراً لمشاركتك.');
+                this.renderSection('community');
+            }
+
+            async sendToTelegram(name, experience) {
+                const message = `📝 تجربة جديدة من نَفَس\n\n👤 الاسم: ${name}\n\n📖 التجربة:\n${experience}\n\n📅 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n#نفس_تجربة #الإقلاع_عن_التدخين`;
+                try {
+                    await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: CONFIG.CHAT_ID, text: message })
+                    });
+                } catch (e) { console.warn('Failed to send to Telegram:', e); }
+            }
+
+            // ============================================
+            // NOTIFICATIONS
+            // ============================================
+            setupNotifications() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+                this.scheduleNotification('صباح الخير! ☀️ ابدأ يومك بتنفس عميق.', 8, 0);
+                this.scheduleNotification('🌙 مساء الخير! أحسنت اليوم، استعد لليوم التالي.', 21, 0);
+            }
+
+            scheduleNotification(message, hour, minute) {
+                const now = new Date();
+                const target = new Date();
+                target.setHours(hour, minute, 0, 0);
+                if (target <= now) target.setDate(target.getDate() + 1);
+                const delay = target.getTime() - now.getTime();
+                setTimeout(() => {
+                    this.showNotification(message);
+                    this.scheduleNotification(message, hour, minute);
+                }, delay);
+            }
+
+            // ============================================
+            // EVENTS
+            // ============================================
+            bindEvents() {
+                // Navigation
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        this.navigateTo(el.dataset.section);
+                    });
+                });
+                
+                // Menu Toggle
+                document.getElementById('menuToggle').addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('open');
+                });
+                
+                // Settings
+                document.getElementById('settingsBtn').addEventListener('click', () => {
+                    document.getElementById('settingsModal').classList.add('active');
+                });
+                document.getElementById('closeSettings').addEventListener('click', () => {
+                    document.getElementById('settingsModal').classList.remove('active');
+                });
+                
+                // Dark Mode
+                document.getElementById('darkModeSwitch').addEventListener('click', () => this.toggleDarkMode());
+                
+                // Notifications
+                document.getElementById('notifSwitch').addEventListener('click', () => this.toggleNotifications());
+                
+                // Reset Journey
+                document.getElementById('resetJourneyBtn').addEventListener('click', () => this.resetJourney());
+                
+                // Change Info
+                document.getElementById('changeInfoBtn').addEventListener('click', () => this.changeInfo());
+                
+                // Refresh Journey
+                document.getElementById('refreshJourneyBtn').addEventListener('click', () => this.refreshJourney());
+                
+                // Export Report
+                document.getElementById('exportReportBtn').addEventListener('click', () => this.exportReport());
+                
+                // Emergency
+                document.getElementById('emergencyBtn').addEventListener('click', () => this.openEmergency());
+                document.getElementById('closeEmergency').addEventListener('click', () => this.closeEmergency(true));
+                document.getElementById('skipEmergency').addEventListener('click', () => {
+                    this.closeEmergency(false);
+                    this.openFocusMode();
+                });
+                document.getElementById('breathBtn').addEventListener('click', () => this.startBreathing());
+                
+                // Focus Mode
+                document.getElementById('focusCloseBtn').addEventListener('click', () => {
+                    document.getElementById('focusModal').classList.remove('active');
+                    if (this.focusInterval) { clearInterval(this.focusInterval); this.focusInterval = null; }
+                });
+                document.getElementById('focusStartBtn').addEventListener('click', () => this.startFocus());
+                
+                // Community
+                document.getElementById('closeCommunity').addEventListener('click', () => {
+                    document.getElementById('communityModal').classList.remove('active');
+                });
+                document.getElementById('sendCommunityBtn').addEventListener('click', () => this.sendCommunityPost());
+                
+                // Notifications Button
+                document.getElementById('notifBtn').addEventListener('click', () => {
+                    document.getElementById('notifDot').classList.add('hidden');
+                    this.showNotification('📬 جميع الإشعارات مقروءة!');
+                });
+                
+                // Close modals on backdrop click
+                document.querySelectorAll('.modal-overlay').forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) modal.classList.remove('active');
+                    });
+                });
+            }
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new App();
+            window.app = app;
+        });
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log('✅ Service Worker registered'))
+                .catch(() => console.log('❌ Service Worker registration failed'));
+        }
+    </script>
+</body>
+</html>
