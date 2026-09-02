@@ -1,0 +1,12 @@
+{
+    "name": "نَفَس - الإقلاع الذكي عن التدخين",
+    "short_name": "نَفَس",
+    "description": "تطبيق متكامل لمساعدتك في الإقلاع عن التدخين",
+    "start_url": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "theme_color": "#0F4C2A",
+    "background_color": "#F0F7F2",
+    "dir": "rtl",
+    "lang": "ar"
+}
