@@ -1133,8 +1133,7 @@
         const CONFIG = {
             STORAGE_KEY: 'nafas_pro_data',
             PREFERENCES_KEY: 'nafas_pro_prefs',
-            BOT_TOKEN: '6683240061:AAEGfUi3Gt-WQoUkpxTwUDXZzSrkHjFFGlg',
-            CHAT_ID: '6113061454',
+            WEB3FORMS_KEY: 'b5758428-ad23-4c5c-9f07-d4da8838141c',
             QUOTES: [
                 { text: 'لا تنسى لما بدأت', icon: '💪' },
                 { text: 'لا تستسلم من البداية', icon: '🔥' },
@@ -2213,7 +2212,7 @@
                 });
                 
                 this.saveData();
-                this.sendToTelegram(name, text);
+                this.sendToWeb3Forms(name, text);
                 
                 document.getElementById('communityText').value = '';
                 document.getElementById('communityModal').classList.remove('active');
@@ -2221,15 +2220,20 @@
                 this.renderSection('community');
             }
 
-            async sendToTelegram(name, experience) {
+            async sendToWeb3Forms(name, experience) {
                 const message = `📝 تجربة جديدة من نَفَس\n\n👤 الاسم: ${name}\n\n📖 التجربة:\n${experience}\n\n📅 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n#نفس_تجربة #الإقلاع_عن_التدخين`;
                 try {
-                    await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+                    await fetch('https://api.web3forms.com/submit', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ chat_id: CONFIG.CHAT_ID, text: message })
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            access_key: CONFIG.WEB3FORMS_KEY,
+                            subject: '📝 تجربة جديدة - موقع نَفَس برو',
+                            from_name: 'نَفَس برو',
+                            message: message
+                        })
                     });
-                } catch (e) { console.warn('Failed to send to Telegram:', e); }
+                } catch (e) { console.warn('Failed to send:', e); }
             }
 
             // ============================================
@@ -2352,4 +2356,4 @@
     </script>
 <!-- alambrator-footer --><div style="text-align:center;padding:14px 10px;margin:0;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#9ca3af;background:transparent;clear:both"><a href="https://alambrator100k.github.io/" style="color:#ef4444;text-decoration:none;letter-spacing:2px;font-weight:700" target="_self" rel="noopener">&#128081; ALAMBRATOR</a></div>
 </body>
-</html>
+            </html>
