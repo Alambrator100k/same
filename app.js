@@ -39,7 +39,7 @@ function defaultState() {
     urges: [],        // {ts, intensity, trigger, outcome}
     notes: [],        // {ts, text}
     rewards: {},      // day -> {text, claimed}
-    settings: { theme: 'night', font: 'readex', motion: 'full', sound: false, remindAt: '21:00', remind: false, ring: true },
+    settings: { theme: 'auto', font: 'readex', motion: 'full', sound: false, remindAt: '21:00', remind: false, ring: true },
     meta: { onboarded: false, createdAt: Date.now(), seen: [], lastOpen: null }
   };
 }
@@ -51,13 +51,16 @@ function load() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
   if (raw) {
-    return {
+    const merged = {
       ...base, ...raw,
       profile: { ...base.profile, ...(raw.profile || {}) },
       settings: { ...base.settings, ...(raw.settings || {}) },
       meta: { ...base.meta, ...(raw.meta || {}) },
       log: raw.log || {}, rewards: raw.rewards || {}
     };
+    /* الافتراضي القديم كان «ليل»: بنحوّله لتلقائي مرة واحدة، ولو المستخدم اختار ثيم بنفسه بنحترمه */
+    if (merged.settings.theme === 'night' && !(raw.meta && raw.meta.themePicked)) merged.settings.theme = 'auto';
+    return merged;
   }
   return migrateOld(base) || base;
 }
@@ -213,6 +216,7 @@ function closeSheet() {
 
 /* ---------- الثيم والخط ---------- */
 const THEMES = [
+  { id: 'auto', name: 'تلقائي', bg: 'linear-gradient(135deg,#FFF8F3 50%,#070810 50%)', a: '#D9542B', b: '#8B7BFF' },
   { id: 'night', name: 'ليل', bg: '#070810', a: '#8B7BFF', b: '#37E5C9' },
   { id: 'sea', name: 'محيط', bg: '#03141A', a: '#2DD4BF', b: '#5AA9FF' },
   { id: 'ink', name: 'حبر', bg: '#0A0A0B', a: '#FFFFFF', b: '#B4B4C0' },
@@ -238,14 +242,35 @@ function loadFont(id) {
   document.head.appendChild(l);
   loadedFonts.add(id);
 }
+/* الثيم التلقائي: نهار 06:00–18:00، ليل 18:00–06:00 */
+const DAY_START = 6, DAY_END = 18, AUTO_DAY = 'dawn', AUTO_NIGHT = 'night';
+function nfThemeAt(hour) { return (hour >= DAY_START && hour < DAY_END) ? AUTO_DAY : AUTO_NIGHT; }
+window.nfThemeAt = nfThemeAt;
+function resolvedTheme() {
+  const pref = S.settings.theme;
+  if (pref && pref !== 'auto' && THEMES.some(t => t.id === pref)) return pref;
+  return nfThemeAt(new Date().getHours());
+}
 function applyLook() {
-  document.documentElement.dataset.theme = S.settings.theme;
+  const th = resolvedTheme();
+  document.documentElement.dataset.theme = th;
   document.documentElement.dataset.font = S.settings.font;
   document.documentElement.dataset.motion = S.settings.motion;
   const meta = $('meta[name=theme-color]');
-  const th = THEMES.find(t => t.id === S.settings.theme) || THEMES[0];
-  if (meta) meta.setAttribute('content', th.bg);
+  const info = THEMES.find(t => t.id === th);
+  if (meta) meta.setAttribute('content', (info && info.bg.charAt(0) === '#') ? info.bg : '#070810');
   loadFont(S.settings.font);
+}
+/* يتابع الساعة: تحميل، رجوع للتاب، وكل دقيقة */
+function watchAutoTheme() {
+  const tick = () => {
+    if (S.settings.theme !== 'auto') return;
+    const th = resolvedTheme();
+    if (document.documentElement.dataset.theme !== th) applyLook();
+  };
+  setInterval(tick, 60000);
+  addEventListener('focus', tick);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }
 
 /* ---------- الراوتر ---------- */
@@ -904,6 +929,7 @@ VIEWS.settings = function () {
         <span>${t.name}</span>
       </button>`).join('')}
     </div>
+    ${S.settings.theme === 'auto' ? `<p class="tiny muted mt">دلوقتي شغّال ثيم «${(THEMES.find(t => t.id === resolvedTheme()) || {}).name}». بيتغيّر لوحده ٦ الصبح و٦ بالليل.</p>` : ''}
   </div>
 
   <div class="card reveal mt2">
@@ -1435,7 +1461,7 @@ const ACTIONS = {
   saveReward: (el) => saveReward(Number(el.dataset.day)),
   claimReward: (el) => claimReward(Number(el.dataset.day)),
   addNote: () => addNote(), saveNote: () => saveNote(),
-  setTheme: (el) => { S.settings.theme = el.dataset.id; saveNow(); applyLook(); render(); },
+  setTheme: (el) => { S.settings.theme = el.dataset.id; S.meta.themePicked = true; saveNow(); applyLook(); render(); },
   setFont: (el) => { S.settings.font = el.dataset.id; saveNow(); applyLook(); render(); },
   setMotion: (el) => { S.settings.motion = el.dataset.id; saveNow(); applyLook(); render(); },
   toggleSound: () => { S.settings.sound = !S.settings.sound; saveNow(); render(); },
@@ -1536,6 +1562,7 @@ function bindGlobal() {
 /* ---------- التشغيل ---------- */
 function init() {
   applyLook();
+  watchAutoTheme();
   bindGlobal();
   checkBadges();
   if (!S.meta.onboarded) {
