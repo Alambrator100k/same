@@ -269,16 +269,7 @@ function render() {
     if (currentView === 'health') animateGauges();
     Motion.hop();
   };
-  const root = document.documentElement;
-  if (document.startViewTransition && S.settings.motion !== 'low' && !root.classList.contains('vt')) {
-    root.classList.add('vt');
-    const done = () => root.classList.remove('vt');
-    try {
-      const t = document.startViewTransition(paint);
-      if (t && t.finished) t.finished.then(done, done);
-    } catch (e) { paint(); }
-    setTimeout(done, 520);
-  } else paint();
+  paint();
 }
 
 function observeReveals() {
@@ -289,7 +280,7 @@ function observeReveals() {
     const el = e.target, i = Number(el.dataset.i || 0);
     el.style.transitionDelay = Math.min(i * 40, 400) + 'ms';
     el.classList.add('in'); io.unobserve(el);
-    setTimeout(() => { el.style.transitionDelay = ''; el.style.filter = 'none'; }, 1000 + Math.min(i * 40, 400));
+    setTimeout(() => { el.style.transitionDelay = ''; }, 1000 + Math.min(i * 40, 400));
   }), { rootMargin: '0px 0px -8% 0px' });
   items.forEach((el, i) => { el.dataset.i = i % 12; io.observe(el); });
 }
@@ -434,6 +425,39 @@ const OB = {
 };
 
 /* ---------- الرئيسية ---------- */
+function patchCheckin() {
+  const el = document.getElementById('checkinCard');
+  if (!el) { render(); return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = checkinCard().trim();
+  const node = tmp.firstElementChild;
+  if (node) el.replaceWith(node);
+}
+function checkinCard() {
+  const t = S.log[dayKey()];
+    return t ? `
+    <div class="card reveal mt2" id="checkinCard" style="border-color:color-mix(in srgb,var(--good) 32%,var(--line))">
+      <h3>${icon(t.status === 'clean' ? 'check' : 'refresh')} سجلت النهارده</h3>
+      <p class="body">${t.status === 'clean' ? 'يوم نضيف. جسمك شكرك.' : `تسجيل صريح: ${t.cigs} سيجارة. المهم إنك رجعت وسجلت.`} ${t.note ? '· ' + esc(t.note) : ''}</p>
+      <div class="row mt">
+        <button class="btn sm" data-act="openCheckin">${icon('pencil')} تعديل التسجيل</button>
+        <button class="btn sm ghost" data-act="openUrge">${icon('wave')} عندي رغبة دلوقتي</button>
+      </div>
+    </div>` : `
+    <div class="card checkin reveal mt2" id="checkinCard">
+      <div class="row between">
+        <h3 style="margin:0">${icon('check')} تسجيل اليوم</h3>
+        <span class="pill">${C.streak()} يوم متصل</span>
+      </div>
+      <p class="q">دخنت النهارده؟</p>
+      <div class="seg">
+        <button data-act="quickClean">${icon('check')} لأ، يوم نضيف</button>
+        <button data-act="quickSlip">${icon('x')} أيوه</button>
+      </div>
+      <p class="tiny muted mt">دقيقة واحدة في اليوم هي الفرق بين نظام وحلم.</p>
+    </div>`;
+  }
+
 VIEWS.home = function () {
   const d = C.dayIndex();
   const t = C.today();
@@ -477,27 +501,7 @@ VIEWS.home = function () {
     <p class="rot center small muted mt" id="rotLine">${esc(line)}</p>
   </section>
 
-  ${t ? `
-  <div class="card reveal mt2" style="border-color:color-mix(in srgb,var(--good) 32%,var(--line))">
-    <h3>${icon(t.status === 'clean' ? 'check' : 'refresh')} سجلت النهارده</h3>
-    <p class="body">${t.status === 'clean' ? 'يوم نضيف. جسمك شكرك.' : `تسجيل صريح: ${t.cigs} سيجارة. المهم إنك رجعت وسجلت.`} ${t.note ? '· ' + esc(t.note) : ''}</p>
-    <div class="row mt">
-      <button class="btn sm" data-act="openCheckin">${icon('pencil')} تعديل التسجيل</button>
-      <button class="btn sm ghost" data-act="openUrge">${icon('wave')} عندي رغبة دلوقتي</button>
-    </div>
-  </div>` : `
-  <div class="card checkin reveal mt2">
-    <div class="row between">
-      <h3 style="margin:0">${icon('check')} تسجيل اليوم</h3>
-      <span class="pill">${C.streak()} يوم متصل</span>
-    </div>
-    <p class="q">دخنت النهارده؟</p>
-    <div class="seg">
-      <button data-act="quickClean">${icon('check')} لأ، يوم نضيف</button>
-      <button data-act="quickSlip">${icon('x')} أيوه</button>
-    </div>
-    <p class="tiny muted mt">دقيقة واحدة في اليوم هي الفرق بين نظام وحلم.</p>
-  </div>`}
+  ${checkinCard()}
 
   <div class="grid g4 mt2">
     <div class="stat hop reveal"><div class="ic">${icon('calendar')}</div><div class="v">${C.cleanCount()}</div><div class="k">يوم نضيف</div></div>
@@ -1418,7 +1422,7 @@ const ACTIONS = {
     const k = dayKey();
     if (S.log[k] && S.log[k].status === 'clean') { toast('مسجل خلاص', 'check'); return; }
     S.log[k] = { ...(S.log[k] || {}), status: 'clean', cigs: 0, tasks: (S.log[k] || {}).tasks || [], ts: Date.now() };
-    C.addXP(10, 'يوم نضيف'); saveNow(); checkBadges(); maybeCelebrate(); render();
+    C.addXP(10, 'يوم نضيف'); saveNow(); checkBadges(); maybeCelebrate(); patchCheckin();
     toast('يوم نضيف اتسجل. كمّل', 'check');
   },
   quickSlip: () => openCheckin(),
@@ -1519,7 +1523,10 @@ function bindGlobal() {
     if (t.id === 'remindAt') { S.settings.remindAt = t.value; saveNow(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); const c = $('#celebrate'); if (c.classList.contains('open')) closeCelebrate(); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && Timer.running) Timer.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('paused', document.hidden);
+    if (document.hidden && Timer.running) Timer.pause();
+  });
   window.addEventListener('hashchange', () => {
     const v = (location.hash.replace('#/', '') || 'home').split('?')[0];
     if (VIEWS[v] && v !== currentView) { currentView = v; render(); }
