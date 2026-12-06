@@ -259,10 +259,9 @@ function go(view, opts = {}) {
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 function render() {
-  const v = VIEWS[currentView] || VIEWS.home;
   const host = $('#view');
   const paint = () => {
-    host.innerHTML = `<div class="view">${v()}</div>`;
+    host.innerHTML = `<div class="view">${(VIEWS[currentView] || VIEWS.home)()}</div>`;
     $$('.dock button').forEach(b => b.classList.toggle('on', b.dataset.nav === currentView));
     observeReveals();
     if (currentView === 'breath') Timer.mount();
