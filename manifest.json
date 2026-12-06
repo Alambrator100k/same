@@ -1,12 +1,18 @@
 {
-    "name": "نَفَس - الإقلاع الذكي عن التدخين",
-    "short_name": "نَفَس",
-    "description": "تطبيق متكامل لمساعدتك في الإقلاع عن التدخين",
-    "start_url": "/",
-    "display": "standalone",
-    "orientation": "portrait",
-    "theme_color": "#0F4C2A",
-    "background_color": "#F0F7F2",
-    "dir": "rtl",
-    "lang": "ar"
+  "name": "نَفَس — 100 يوم بلا دخان",
+  "short_name": "نَفَس",
+  "description": "نظام 100 يوم للإقلاع عن التدخين: متابعة يومية، مؤقت تنفس، خريطة رحلة، جوائز وصحة.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070810",
+  "theme_color": "#070810",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["health", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
 }
