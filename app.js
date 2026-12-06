@@ -270,13 +270,16 @@ function render() {
     if (currentView === 'health') animateGauges();
     Motion.hop();
   };
-  if (document.startViewTransition && S.settings.motion !== 'low') {
-    document.documentElement.classList.add('vt');
-    const t = document.startViewTransition(paint);
-    if (t && t.finished) t.finished.then(() => document.documentElement.classList.remove('vt')).catch(() => document.documentElement.classList.remove('vt'));
-    else setTimeout(() => document.documentElement.classList.remove('vt'), 900);
-  }
-  else paint();
+  const root = document.documentElement;
+  if (document.startViewTransition && S.settings.motion !== 'low' && !root.classList.contains('vt')) {
+    root.classList.add('vt');
+    const done = () => root.classList.remove('vt');
+    try {
+      const t = document.startViewTransition(paint);
+      if (t && t.finished) t.finished.then(done, done);
+    } catch (e) { paint(); }
+    setTimeout(done, 520);
+  } else paint();
 }
 
 function observeReveals() {
